@@ -20,15 +20,38 @@ const RACES = {
 };
 
 const REGIONS = [
-  { id: "elysium", name: "엘리시움", kind: "시작 지역", x: 50, y: 48, open: true },
-  { id: "serenya", name: "세레냐", kind: "일반 지역", x: 28, y: 30, open: false },
-  { id: "silverin", name: "실버린", kind: "일반 지역", x: 72, y: 28, open: false },
-  { id: "lunares", name: "루나레스", kind: "일반 지역", x: 24, y: 68, open: false },
-  { id: "tarnveil", name: "타른베일", kind: "단절된 지역", x: 76, y: 70, open: false },
-  { id: "jerasein", name: "제라세인", kind: "지하도시", x: 50, y: 82, open: false },
-  { id: "lirencia", name: "리렌시아", kind: "해저도시", x: 14, y: 50, open: false },
-  { id: "isares", name: "이사레스", kind: "하늘도시", x: 86, y: 48, open: false },
+  { id: "elysium", name: "엘리시움", kind: "시작 지역", x: 32.4, y: 56.3, open: true },
+  { id: "silverin", name: "실버린", kind: "일반 지역", x: 28.8, y: 34.8, open: false },
+  { id: "serenya", name: "세레냐", kind: "일반 지역", x: 45.8, y: 43.1, open: false },
+  { id: "lunares", name: "루나레스", kind: "일반 지역", x: 42.6, y: 73.6, open: false },
+  { id: "tarnveil", name: "타른베일", kind: "단절된 지역", x: 52.8, y: 62.2, open: false },
+  { id: "lirencia", name: "리렌시아", kind: "해저도시", x: 22.8, y: 69.7, open: false },
+  { id: "isares", name: "이사레스", kind: "하늘도시", x: 78.9, y: 74.0, open: false },
+  { id: "jerasein", name: "제라세인", kind: "지하도시", x: 78.6, y: 26.6, open: false },
 ];
+
+const MASK_COLORS = {
+  "0,180,0": "silverin",
+  "180,180,0": "serenya",
+  "255,120,0": "elysium",
+  "200,0,0": "lirencia",
+  "180,0,180": "lunares",
+  "120,60,0": "tarnveil",
+  "230,230,230": "isares",
+  "0,70,200": "jerasein",
+};
+
+let maskData = null;
+const maskImage = new Image();
+maskImage.src = "images/map-mask.png";
+maskImage.onload = function () {
+  const canvas = document.createElement("canvas");
+  canvas.width = maskImage.width;
+  canvas.height = maskImage.height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(maskImage, 0, 0);
+  maskData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+};
 
 const defaultState = () => ({
   screen: "title",
@@ -116,23 +139,76 @@ function renderRace() {
     "</div></section>";
 }
 
+function mapImageSrc() {
+  const openRegions = REGIONS.filter(function (region) {
+    return region.open;
+  });
+  if (openRegions.length === 1 && openRegions[0].id === "elysium") {
+    return "images/map-elysium.jpg";
+  }
+  if (openRegions.length === 1 && openRegions[0].id === "serenya") {
+    return "images/map-serenya.jpg";
+  }
+  if (openRegions.length === 1 && openRegions[0].id === "lirencia") {
+    return "images/map-lirencia.jpg";
+  }
+  if (openRegions.length === 1 && openRegions[0].id === "isares") {
+    return "images/map-isares.jpg";
+  }
+  if (openRegions.length === 0) {
+    return "images/map-locked.jpg";
+  }
+  return "images/map-full.jpg";
+}
+
 function renderMap() {
   screenEl.innerHTML =
     '<section class="panel">' +
     "<h2>아르노아 대륙</h2>" +
     statsHtml() +
-    '<p class="muted">열린 지역만 들어갈 수 있습니다. 지도 위치는 임시 배치입니다.</p>' +
-    '<div class="map">' +
+    '<p class="muted">색이 있는 지역만 들어갈 수 있습니다. 어두운 지역은 아직 잠겨 있습니다.</p>' +
+    '<div class="map-wrap">' +
+    '<img id="world-map" src="' + mapImageSrc() + '" alt="아르노아 대륙 지도" />' +
     REGIONS.map(function (region) {
       return (
-        '<button class="region-btn ' + (region.open ? "open" : "locked") + '" data-region="' + region.id + '" type="button" style="left:' + region.x + "%;top:" + region.y + '%;">' +
-        region.name + "<br />" +
-        region.kind + "<br />" +
-        (region.open ? "입장" : "잠김") +
+        '<button class="map-label ' + (region.open ? "open" : "locked") + '" data-region="' + region.id + '" type="button" style="left:' + region.x + "%;top:" + region.y + '%;">' +
+        region.name + (region.open ? "" : '<span class="lock-text"> · 잠김</span>') +
         "</button>"
       );
     }).join("") +
     "</div></section>";
+}
+
+function regionIdFromMask(x, y) {
+  if (!maskData) return null;
+  const votes = {};
+  for (let ny = y - 3; ny <= y + 3; ny += 1) {
+    for (let nx = x - 3; nx <= x + 3; nx += 1) {
+      if (nx < 0 || ny < 0 || nx >= maskData.width || ny >= maskData.height) continue;
+      const i = (ny * maskData.width + nx) * 4;
+      const key = maskData.data[i] + "," + maskData.data[i + 1] + "," + maskData.data[i + 2];
+      const id = MASK_COLORS[key];
+      if (id) votes[id] = (votes[id] || 0) + 1;
+    }
+  }
+  let best = null;
+  let bestCount = 0;
+  Object.keys(votes).forEach(function (id) {
+    if (votes[id] > bestCount) {
+      best = id;
+      bestCount = votes[id];
+    }
+  });
+  return best;
+}
+
+function enterRegion(regionId) {
+  const region = REGIONS.find(function (item) {
+    return item.id === regionId;
+  });
+  if (!region) return;
+  if (region.open && region.id === "elysium") go("elysium");
+  else go("locked:" + region.id);
 }
 
 function renderElysium() {
@@ -208,6 +284,17 @@ function render() {
 }
 
 screenEl.addEventListener("click", function (event) {
+  if (event.target.id === "world-map") {
+    if (!maskData) return;
+    const img = event.target;
+    const rect = img.getBoundingClientRect();
+    const x = Math.floor(((event.clientX - rect.left) / rect.width) * maskData.width);
+    const y = Math.floor(((event.clientY - rect.top) / rect.height) * maskData.height);
+    const regionId = regionIdFromMask(x, y);
+    if (regionId) enterRegion(regionId);
+    return;
+  }
+
   const button = event.target.closest("button");
   if (!button) return;
 
@@ -229,12 +316,7 @@ screenEl.addEventListener("click", function (event) {
   }
 
   if (button.dataset.region) {
-    const region = REGIONS.find(function (item) {
-      return item.id === button.dataset.region;
-    });
-    if (!region) return;
-    if (region.open) go("elysium");
-    else go("locked:" + region.id);
+    enterRegion(button.dataset.region);
     return;
   }
 

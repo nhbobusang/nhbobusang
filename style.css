@@ -98,37 +98,47 @@ h2 {
 
 .choice-btn:hover,
 .race-card:hover,
-.region-btn.open:hover,
 .ghost-btn:hover {
   border-color: var(--gold);
 }
 
-.map {
+.map-wrap {
   position: relative;
-  height: 420px;
   margin-top: 12px;
   border-radius: 16px;
-  background:
-    radial-gradient(circle at 50% 45%, #2c3d5c 0%, #172033 70%);
+  overflow: hidden;
   border: 1px solid var(--line);
+  background: #cbb79a;
 }
 
-.region-btn {
+.map-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+
+.map-label {
   position: absolute;
   transform: translate(-50%, -50%);
-  min-width: 108px;
-  padding: 10px 8px;
-  border-radius: 12px;
-  font-size: 13px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+  cursor: pointer;
 }
 
-.region-btn.open {
-  border-color: var(--open);
+.map-label.open {
+  color: #fff4d2;
+  background: rgba(40, 24, 8, 0.45);
 }
 
-.region-btn.locked {
-  color: var(--lock);
-  cursor: not-allowed;
+.map-label.locked {
+  color: #d7dbe3;
+  background: rgba(10, 12, 16, 0.45);
 }
 
 .stats {
@@ -146,13 +156,12 @@ h2 {
 }
 
 @media (max-width: 640px) {
-  .map {
-    height: 560px;
+  .map-label {
+    font-size: 9px;
+    padding: 1px 4px;
   }
 
-  .region-btn {
-    min-width: 92px;
-    padding: 8px 6px;
-    font-size: 11px;
+  .lock-text {
+    display: none;
   }
 }

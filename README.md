@@ -16,6 +16,7 @@ python3 -m http.server 8000
 - `index.html` 화면 뼈대
 - `style.css` 디자인
 - `script.js` 게임 진행, 저장, 뒤로 가기
+- `images/` 대륙 지도 그림
 
 ## 개발 명세
 
