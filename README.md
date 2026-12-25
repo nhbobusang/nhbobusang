@@ -1,8 +1,23 @@
-# nhbobusang
+# ARNOA (아르노아)
 
-## 《아르노아》
+브라우저에서 실행하는 판타지 웹 RPG입니다.
 
-브라우저에서 실행하는 판타지 웹 RPG 《아르노아(ARNOA)》의 개발 명세는 [`docs/arnoa/`](./docs/arnoa/)에 있습니다.
+## 실행 방법
+
+1. `index.html` 파일을 브라우저로 엽니다.
+2. 또는 이 폴더에서 아래 명령을 실행한 뒤 `http://localhost:8000` 으로 들어갑니다.
+
+```bash
+python3 -m http.server 8000
+```
+
+## 파일
+
+- `index.html` 화면 뼈대
+- `style.css` 디자인
+- `script.js` 게임 진행, 저장, 뒤로 가기
+
+## 개발 명세
 
 - [개발 명세 목차](./docs/arnoa/README.md)
 - [메인 스토리: 세계의 기원 및 최종 결말](./docs/arnoa/01-메인스토리-세계의기원-및-최종결말.md)

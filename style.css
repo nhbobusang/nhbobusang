@@ -1,0 +1,158 @@
+:root {
+  --bg: #0f1420;
+  --panel: #1a2233;
+  --line: #3b4a66;
+  --text: #f4efe4;
+  --muted: #b7c0d1;
+  --gold: #e0c27a;
+  --lock: #6d7688;
+  --open: #7ec8a3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: radial-gradient(circle at top, #243049 0%, var(--bg) 55%);
+  color: var(--text);
+}
+
+#app {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.logo {
+  margin: 0;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.ghost-btn,
+.choice-btn,
+.region-btn,
+.race-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.ghost-btn {
+  min-width: 88px;
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+
+.panel {
+  background: rgba(26, 34, 51, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  color: var(--gold);
+}
+
+.story {
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.choices,
+.race-list,
+.place-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.choice-btn,
+.race-card {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.choice-btn:hover,
+.race-card:hover,
+.region-btn.open:hover,
+.ghost-btn:hover {
+  border-color: var(--gold);
+}
+
+.map {
+  position: relative;
+  height: 420px;
+  margin-top: 12px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 45%, #2c3d5c 0%, #172033 70%);
+  border: 1px solid var(--line);
+}
+
+.region-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 108px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.region-btn.open {
+  border-color: var(--open);
+}
+
+.region-btn.locked {
+  color: var(--lock);
+  cursor: not-allowed;
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.stats span {
+  background: #121826;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .map {
+    height: 560px;
+  }
+
+  .region-btn {
+    min-width: 92px;
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+}
